@@ -1,0 +1,2606 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "可在页代次、字节交接与原件证据之上建立新的恢复和交接操作。",
+      "source_anchors": [
+        "pagecovenant/decision/corroboration.py",
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/decision/certificate.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "正常、拒绝和联审边界均经实际入口复核，未确认违反现有公开契约的独立困难级缺陷。"
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "编解码游标与源声明验证、联审、附件提交之间的契约可支撑保行为重构。",
+      "source_anchors": [
+        "pagecovenant/wire/codec.py",
+        "pagecovenant/claims/rules.py",
+        "pagecovenant/service/actions.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "联审、连续交接与双组比较均已有可运行行为，可按来源失效、空洞范围或不同证据迭代。",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/decision/difference.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "两代线级格式及凭证原件身份提供实际资料迁移、旧工位兼容与撤回路径。",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/examples.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "可交叉验证封尾、游程边界、来源去重和原子字节交接。",
+      "source_anchors": [
+        "pagecovenant/wire/runs.py",
+        "pagecovenant/decision/group.py",
+        "pagecovenant/decision/materialize.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "协议公开说明、独立示范原件和工作流可支撑可复现的维护交付。",
+      "source_anchors": [
+        "pagecovenant/examples.py",
+        "pagecovenant/volume_examples.py",
+        "pagecovenant/walkthrough.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "现有最新代次裁决与原件绑定支持可实证的快照可信度取舍。",
+      "source_anchors": [
+        "pagecovenant/decision/corroboration.py",
+        "pagecovenant/decision/certificate.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "单源核验成功但联审待补证、重复来源、凭证不匹配均有运行入口和解释事实。",
+      "source_anchors": [
+        "pagecovenant/claims/inspection.py",
+        "pagecovenant/decision/group.py",
+        "pagecovenant/decision/corroboration.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "当前服务的处理槽与 HTTP 入口共享，真实压力对照可支撑可回撤隔离部署。",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/routes.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "可根据现场原件、交付凭证与恢复目标，以接件和复核服务完成多来源交接演练。",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/walkthrough.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "依赖升级与迁移": 15,
+      "部署运维": 15,
+      "问题排查与诊断": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "record-sealing",
+      "label": "声明草稿",
+      "relations": [
+        "author"
+      ],
+      "invariants": [
+        "读回保持动作与顺序"
+      ]
+    },
+    {
+      "id": "wire-envelope",
+      "label": "整流原件",
+      "relations": [
+        "inspect"
+      ],
+      "invariants": [
+        "截断或多余字节使整流失败"
+      ]
+    },
+    {
+      "id": "inner-runs",
+      "label": "压缩扇页",
+      "relations": [
+        "inspect"
+      ],
+      "invariants": [
+        "展开大小精确等于一页"
+      ]
+    },
+    {
+      "id": "history-position",
+      "label": "页史位置",
+      "relations": [
+        "trace"
+      ],
+      "invariants": [
+        "报告倒序历史和真实偏移"
+      ]
+    },
+    {
+      "id": "sparse-history",
+      "label": "单源未观察页",
+      "relations": [
+        "trace"
+      ],
+      "invariants": [
+        "无历史不同于置零"
+      ]
+    },
+    {
+      "id": "lane-admission",
+      "label": "采集来源集合",
+      "relations": [
+        "adjudicate"
+      ],
+      "invariants": [
+        "等义或不同原件不能让同源双投"
+      ]
+    },
+    {
+      "id": "freshest-generation",
+      "label": "页代次",
+      "relations": [
+        "adjudicate"
+      ],
+      "invariants": [
+        "旧证据不得回填最新代次"
+      ]
+    },
+    {
+      "id": "content-equivalence",
+      "label": "候选页字节",
+      "relations": [
+        "adjudicate"
+      ],
+      "invariants": [
+        "页字节相等可构成独立同意，撤页须独立处理"
+      ]
+    },
+    {
+      "id": "limited-review",
+      "label": "整介质裁决页窗",
+      "relations": [
+        "adjudicate"
+      ],
+      "invariants": [
+        "展示限额不改变状态总数"
+      ]
+    },
+    {
+      "id": "recover-bytes",
+      "label": "范围字节",
+      "relations": [
+        "extract"
+      ],
+      "invariants": [
+        "任一非可读页阻止整个原始成品"
+      ]
+    },
+    {
+      "id": "decision-change",
+      "label": "双组裁决",
+      "relations": [
+        "compare"
+      ],
+      "invariants": [
+        "分组证据保持各自的独立来源和同介质约束"
+      ]
+    },
+    {
+      "id": "recode-identity",
+      "label": "新旧封装",
+      "relations": [
+        "reseal"
+      ],
+      "invariants": [
+        "原始动作、页几何、顺序保持"
+      ]
+    },
+    {
+      "id": "certificate-range",
+      "label": "固定范围凭证",
+      "relations": [
+        "issue"
+      ],
+      "invariants": [
+        "字节与证据摘要均对应范围"
+      ]
+    },
+    {
+      "id": "receipt-replay",
+      "label": "历史交接凭证",
+      "relations": [
+        "verify"
+      ],
+      "invariants": [
+        "顺序可以变，原件身份不能换"
+      ]
+    },
+    {
+      "id": "mixed-intake",
+      "label": "原件接收列表",
+      "relations": [
+        "receive"
+      ],
+      "invariants": [
+        "失败不跨原件传播"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "wire-envelope",
+      "states": [
+        "received",
+        "read",
+        "accepted",
+        "rejected"
+      ],
+      "transitions": [
+        "received->read",
+        "read->accepted",
+        "read->rejected"
+      ],
+      "invariants": [
+        "只有完整封尾后可接收"
+      ]
+    },
+    {
+      "subject": "record-sealing",
+      "states": [
+        "draft",
+        "validated",
+        "released",
+        "rejected"
+      ],
+      "transitions": [
+        "draft->validated",
+        "draft->rejected",
+        "validated->released"
+      ],
+      "invariants": [
+        "产物复读匹配草稿"
+      ]
+    },
+    {
+      "subject": "freshest-generation",
+      "states": [
+        "unseen",
+        "pending",
+        "conflict",
+        "readable",
+        "released"
+      ],
+      "transitions": [
+        "unseen->pending",
+        "pending->conflict",
+        "pending->readable",
+        "pending->released",
+        "readable->pending"
+      ],
+      "invariants": [
+        "独立加源或更新原件可改变状态；最新代次优先"
+      ]
+    },
+    {
+      "subject": "recover-bytes",
+      "states": [
+        "requested",
+        "assembled",
+        "refused",
+        "downloaded"
+      ],
+      "transitions": [
+        "requested->assembled",
+        "requested->refused",
+        "assembled->downloaded"
+      ],
+      "invariants": [
+        "没有已发送半件"
+      ]
+    },
+    {
+      "subject": "certificate-range",
+      "states": [
+        "requested",
+        "issued",
+        "refused",
+        "verified"
+      ],
+      "transitions": [
+        "requested->issued",
+        "requested->refused",
+        "issued->verified"
+      ],
+      "invariants": [
+        "复核必须使用原件"
+      ]
+    },
+    {
+      "subject": "mixed-intake",
+      "states": [
+        "queued",
+        "inspected",
+        "accepted",
+        "rejected"
+      ],
+      "transitions": [
+        "queued->inspected",
+        "inspected->accepted",
+        "inspected->rejected"
+      ],
+      "invariants": [
+        "各槽保持输入位置及独立结果"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "版本化与审计",
+      "occupied_by": [
+        "功能开发-record-sealing",
+        "功能开发-recode-identity"
+      ],
+      "available": true
+    },
+    {
+      "family": "资源生命周期",
+      "occupied_by": [
+        "功能开发-wire-envelope"
+      ],
+      "available": true
+    },
+    {
+      "family": "容量与边界",
+      "occupied_by": [
+        "功能开发-inner-runs",
+        "功能开发-limited-review"
+      ],
+      "available": true
+    },
+    {
+      "family": "来源追溯",
+      "occupied_by": [
+        "功能开发-history-position"
+      ],
+      "available": true
+    },
+    {
+      "family": "状态转换",
+      "occupied_by": [
+        "功能开发-sparse-history",
+        "功能开发-freshest-generation"
+      ],
+      "available": true
+    },
+    {
+      "family": "裁决政策",
+      "occupied_by": [
+        "功能开发-lane-admission",
+        "功能开发-content-equivalence"
+      ],
+      "available": true
+    },
+    {
+      "family": "导出与冻结",
+      "occupied_by": [
+        "功能开发-recover-bytes",
+        "功能开发-certificate-range"
+      ],
+      "available": true
+    },
+    {
+      "family": "快照一致性",
+      "occupied_by": [
+        "功能开发-decision-change"
+      ],
+      "available": true
+    },
+    {
+      "family": "重复提交与复算",
+      "occupied_by": [
+        "功能开发-receipt-replay"
+      ],
+      "available": true
+    },
+    {
+      "family": "错误隔离",
+      "occupied_by": [
+        "功能开发-mixed-intake"
+      ],
+      "available": true
+    },
+    {
+      "family": "并发与容量",
+      "occupied_by": [
+        "功能开发-intake-slots"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "record-sealing",
+      "anchor": "声明草稿",
+      "entry": "POST /pagecovenant/api/author",
+      "distinct_outcome": "成品附件或代次错误",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "wire-envelope",
+      "anchor": "整流原件",
+      "entry": "POST /pagecovenant/api/inspect",
+      "distinct_outcome": "原件身份或明确线级拒绝",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "inner-runs",
+      "anchor": "压缩扇页",
+      "entry": "POST /pagecovenant/api/inspect",
+      "distinct_outcome": "内层偏移与拒绝",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "history-position",
+      "anchor": "页史位置",
+      "entry": "POST /pagecovenant/api/trace",
+      "distinct_outcome": "原始动作与存法",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "sparse-history",
+      "anchor": "单源未观察页",
+      "entry": "POST /pagecovenant/api/trace",
+      "distinct_outcome": "未见与历史列表",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "lane-admission",
+      "anchor": "采集来源集合",
+      "entry": "POST /pagecovenant/api/adjudicate",
+      "distinct_outcome": "重复来源拒绝或排序后的有效组",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "freshest-generation",
+      "anchor": "页代次",
+      "entry": "POST /pagecovenant/api/adjudicate",
+      "distinct_outcome": "待补证结果",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "content-equivalence",
+      "anchor": "候选页字节",
+      "entry": "POST /pagecovenant/api/adjudicate",
+      "distinct_outcome": "可读、撤页或冲突",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "limited-review",
+      "anchor": "整介质裁决页窗",
+      "entry": "POST /pagecovenant/api/adjudicate",
+      "distinct_outcome": "总量与筛选明细",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "recover-bytes",
+      "anchor": "范围字节",
+      "entry": "POST /pagecovenant/api/extract",
+      "distinct_outcome": "完整附件或无成品",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "decision-change",
+      "anchor": "双组裁决",
+      "entry": "POST /pagecovenant/api/compare",
+      "distinct_outcome": "变化计数及同页前后判断",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "recode-identity",
+      "anchor": "新旧封装",
+      "entry": "POST /pagecovenant/api/reseal",
+      "distinct_outcome": "两个摘要及目标附件",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "certificate-range",
+      "anchor": "固定范围凭证",
+      "entry": "POST /pagecovenant/api/issue",
+      "distinct_outcome": "可复算凭证",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "receipt-replay",
+      "anchor": "历史交接凭证",
+      "entry": "POST /pagecovenant/api/verify",
+      "distinct_outcome": "复核通过或身份不符",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "mixed-intake",
+      "anchor": "原件接收列表",
+      "entry": "POST /pagecovenant/api/receive",
+      "distinct_outcome": "原顺序接收结论",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "intake-slots",
+      "anchor": "HTTP 处理槽",
+      "entry": "POST /pagecovenant/api/receive",
+      "distinct_outcome": "繁忙响应或正常逐件结果",
+      "mechanism": "concurrency"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "author",
+      "description": "保留草稿动作，同时保证生成原件的读回含义相同",
+      "observable_failure": "非法页史得到原件附件"
+    },
+    {
+      "workflow_id": "inspect",
+      "description": "外层完整性不能代替内层边界验收",
+      "observable_failure": "结构坏件被工位标为可用"
+    },
+    {
+      "workflow_id": "trace",
+      "description": "历史页视图保留动作及偏移，不能被最新取值替代",
+      "observable_failure": "审阅者引用不对应的证据位置"
+    },
+    {
+      "workflow_id": "adjudicate",
+      "description": "可用性由最新代次决定，独立来源与逻辑相等是不同条件",
+      "observable_failure": "旧代次或重复来源提供额外票"
+    },
+    {
+      "workflow_id": "extract",
+      "description": "可用前缀不能作为完整范围交付",
+      "observable_failure": "带空洞的范围仍下载部分字节"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "字节相同但代次证据变化时可能改变恢复行动",
+      "observable_failure": "联审误把待补证报告为可交接"
+    },
+    {
+      "workflow_id": "reseal",
+      "description": "逻辑身份保持与原件身份保留是不同的承诺",
+      "observable_failure": "重封的逻辑内容无法从目标解码端复得"
+    },
+    {
+      "workflow_id": "issue",
+      "description": "凭证绑定范围及具体原件，不能以摘要同义代替来源证据",
+      "observable_failure": "凭证对应不可交付范围"
+    },
+    {
+      "workflow_id": "verify",
+      "description": "人工提交顺序无关，原件字节身份不可替换",
+      "observable_failure": "换封被当成原始交接证据"
+    },
+    {
+      "workflow_id": "receive",
+      "description": "拒绝一件不能把整批正常件牵连，也不能让坏件进入联审",
+      "observable_failure": "坏件跳过核验或吞掉同批正常件"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "功能开发-record-sealing",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "声明草稿",
+      "state": "动作及代次有效方可制件",
+      "invariant": "读回保持动作与顺序",
+      "observable": "扩展对接面可复查基线结果：成品附件或代次错误",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/claims/draft.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/draft.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "author"
+      ],
+      "extension_seam_id": "record-sealing"
+    },
+    {
+      "id": "功能开发-wire-envelope",
+      "task_type": "功能开发",
+      "capability_family": "资源生命周期",
+      "subject": "整流原件",
+      "state": "已读取首部与封尾",
+      "invariant": "截断或多余字节使整流失败",
+      "observable": "扩展对接面可复查基线结果：原件身份或明确线级拒绝",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "pagecovenant/wire/header.py",
+        "pagecovenant/wire/cursor.py",
+        "pagecovenant/wire/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/header.py",
+          "pagecovenant/wire/cursor.py",
+          "pagecovenant/wire/integrity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ],
+      "extension_seam_id": "wire-envelope"
+    },
+    {
+      "id": "功能开发-inner-runs",
+      "task_type": "功能开发",
+      "capability_family": "容量与边界",
+      "subject": "压缩扇页",
+      "state": "外层校验已过，读取游程",
+      "invariant": "展开大小精确等于一页",
+      "observable": "扩展对接面可复查基线结果：内层偏移与拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/wire/frame.py",
+        "pagecovenant/wire/runs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/frame.py",
+          "pagecovenant/wire/runs.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ],
+      "extension_seam_id": "inner-runs"
+    },
+    {
+      "id": "功能开发-history-position",
+      "task_type": "功能开发",
+      "capability_family": "来源追溯",
+      "subject": "页史位置",
+      "state": "同页多次声明",
+      "invariant": "报告倒序历史和真实偏移",
+      "observable": "扩展对接面可复查基线结果：原始动作与存法",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ],
+      "extension_seam_id": "history-position"
+    },
+    {
+      "id": "功能开发-sparse-history",
+      "task_type": "功能开发",
+      "capability_family": "状态转换",
+      "subject": "单源未观察页",
+      "state": "合法流不覆盖某页",
+      "invariant": "无历史不同于置零",
+      "observable": "扩展对接面可复查基线结果：未见与历史列表",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/claims/model.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/claims/model.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ],
+      "extension_seam_id": "sparse-history"
+    },
+    {
+      "id": "功能开发-lane-admission",
+      "task_type": "功能开发",
+      "capability_family": "裁决政策",
+      "subject": "采集来源集合",
+      "state": "同介质但来源可能重复",
+      "invariant": "等义或不同原件不能让同源双投",
+      "observable": "扩展对接面可复查基线结果：重复来源拒绝或排序后的有效组",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/group.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ],
+      "extension_seam_id": "lane-admission"
+    },
+    {
+      "id": "功能开发-freshest-generation",
+      "task_type": "功能开发",
+      "capability_family": "状态转换",
+      "subject": "页代次",
+      "state": "较高代次独票，旧代次有双票",
+      "invariant": "旧证据不得回填最新代次",
+      "observable": "扩展对接面可复查基线结果：待补证结果",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ],
+      "extension_seam_id": "freshest-generation"
+    },
+    {
+      "id": "功能开发-content-equivalence",
+      "task_type": "功能开发",
+      "capability_family": "裁决政策",
+      "subject": "候选页字节",
+      "state": "写零和置零同代并存",
+      "invariant": "页字节相等可构成独立同意，撤页须独立处理",
+      "observable": "扩展对接面可复查基线结果：可读、撤页或冲突",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/claims/model.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/model.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ],
+      "extension_seam_id": "content-equivalence"
+    },
+    {
+      "id": "功能开发-limited-review",
+      "task_type": "功能开发",
+      "capability_family": "容量与边界",
+      "subject": "整介质裁决页窗",
+      "state": "大页数与小展示限额",
+      "invariant": "展示限额不改变状态总数",
+      "observable": "扩展对接面可复查基线结果：总量与筛选明细",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/window.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ],
+      "extension_seam_id": "limited-review"
+    },
+    {
+      "id": "功能开发-recover-bytes",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "范围字节",
+      "state": "跨页组装即将交接",
+      "invariant": "任一非可读页阻止整个原始成品",
+      "observable": "扩展对接面可复查基线结果：完整附件或无成品",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/service/responses.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/materialize.py",
+          "pagecovenant/service/responses.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "extract"
+      ],
+      "extension_seam_id": "recover-bytes"
+    },
+    {
+      "id": "功能开发-decision-change",
+      "task_type": "功能开发",
+      "capability_family": "快照一致性",
+      "subject": "双组裁决",
+      "state": "页面状态字节或代次变化",
+      "invariant": "分组证据保持各自的独立来源和同介质约束",
+      "observable": "扩展对接面可复查基线结果：变化计数及同页前后判断",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "pagecovenant/decision/difference.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/difference.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ],
+      "extension_seam_id": "decision-change"
+    },
+    {
+      "id": "功能开发-recode-identity",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "新旧封装",
+      "state": "逻辑相同与原件不同",
+      "invariant": "原始动作、页几何、顺序保持",
+      "observable": "扩展对接面可复查基线结果：两个摘要及目标附件",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/claims/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/repack.py",
+          "pagecovenant/claims/identity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "reseal"
+      ],
+      "extension_seam_id": "recode-identity"
+    },
+    {
+      "id": "功能开发-certificate-range",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "固定范围凭证",
+      "state": "同一组原件中选定可交接窗口",
+      "invariant": "字节与证据摘要均对应范围",
+      "observable": "扩展对接面可复查基线结果：可复算凭证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/materialize.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/materialize.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "issue"
+      ],
+      "extension_seam_id": "certificate-range"
+    },
+    {
+      "id": "功能开发-receipt-replay",
+      "task_type": "功能开发",
+      "capability_family": "重复提交与复算",
+      "subject": "历史交接凭证",
+      "state": "原件相同提交顺序有变化",
+      "invariant": "顺序可以变，原件身份不能换",
+      "observable": "扩展对接面可复查基线结果：复核通过或身份不符",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/group.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/group.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "verify"
+      ],
+      "extension_seam_id": "receipt-replay"
+    },
+    {
+      "id": "功能开发-mixed-intake",
+      "task_type": "功能开发",
+      "capability_family": "错误隔离",
+      "subject": "原件接收列表",
+      "state": "跨多件的合法与拒绝混合",
+      "invariant": "失败不跨原件传播",
+      "observable": "扩展对接面可复查基线结果：原顺序接收结论",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/service/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/receiving.py",
+          "pagecovenant/service/intake.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ],
+      "extension_seam_id": "mixed-intake"
+    },
+    {
+      "id": "功能开发-intake-slots",
+      "task_type": "功能开发",
+      "capability_family": "并发与容量",
+      "subject": "HTTP 处理槽",
+      "state": "同时接收和核验",
+      "invariant": "共享请求工作量受有界槽限制",
+      "observable": "扩展对接面可复查基线结果：繁忙响应或正常逐件结果",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/capacity.py",
+          "pagecovenant/service/server.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ],
+      "extension_seam_id": "intake-slots"
+    },
+    {
+      "id": "功能优化-record-sealing",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "声明草稿",
+      "state": "动作及代次有效方可制件",
+      "invariant": "读回保持动作与顺序",
+      "observable": "成品附件或代次错误",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/claims/draft.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/draft.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "author"
+      ]
+    },
+    {
+      "id": "功能优化-wire-envelope",
+      "task_type": "功能优化",
+      "capability_family": "资源生命周期",
+      "subject": "整流原件",
+      "state": "已读取首部与封尾",
+      "invariant": "截断或多余字节使整流失败",
+      "observable": "原件身份或明确线级拒绝",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "pagecovenant/wire/header.py",
+        "pagecovenant/wire/cursor.py",
+        "pagecovenant/wire/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/header.py",
+          "pagecovenant/wire/cursor.py",
+          "pagecovenant/wire/integrity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "功能优化-inner-runs",
+      "task_type": "功能优化",
+      "capability_family": "容量与边界",
+      "subject": "压缩扇页",
+      "state": "外层校验已过，读取游程",
+      "invariant": "展开大小精确等于一页",
+      "observable": "内层偏移与拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/wire/frame.py",
+        "pagecovenant/wire/runs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/frame.py",
+          "pagecovenant/wire/runs.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "功能优化-history-position",
+      "task_type": "功能优化",
+      "capability_family": "来源追溯",
+      "subject": "页史位置",
+      "state": "同页多次声明",
+      "invariant": "报告倒序历史和真实偏移",
+      "observable": "原始动作与存法",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "功能优化-sparse-history",
+      "task_type": "功能优化",
+      "capability_family": "状态转换",
+      "subject": "单源未观察页",
+      "state": "合法流不覆盖某页",
+      "invariant": "无历史不同于置零",
+      "observable": "未见与历史列表",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/claims/model.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/claims/model.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "功能优化-lane-admission",
+      "task_type": "功能优化",
+      "capability_family": "裁决政策",
+      "subject": "采集来源集合",
+      "state": "同介质但来源可能重复",
+      "invariant": "等义或不同原件不能让同源双投",
+      "observable": "重复来源拒绝或排序后的有效组",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/group.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "功能优化-freshest-generation",
+      "task_type": "功能优化",
+      "capability_family": "状态转换",
+      "subject": "页代次",
+      "state": "较高代次独票，旧代次有双票",
+      "invariant": "旧证据不得回填最新代次",
+      "observable": "待补证结果",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "功能优化-content-equivalence",
+      "task_type": "功能优化",
+      "capability_family": "裁决政策",
+      "subject": "候选页字节",
+      "state": "写零和置零同代并存",
+      "invariant": "页字节相等可构成独立同意，撤页须独立处理",
+      "observable": "可读、撤页或冲突",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/claims/model.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/model.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "功能优化-limited-review",
+      "task_type": "功能优化",
+      "capability_family": "容量与边界",
+      "subject": "整介质裁决页窗",
+      "state": "大页数与小展示限额",
+      "invariant": "展示限额不改变状态总数",
+      "observable": "总量与筛选明细",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/window.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "功能优化-recover-bytes",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "范围字节",
+      "state": "跨页组装即将交接",
+      "invariant": "任一非可读页阻止整个原始成品",
+      "observable": "完整附件或无成品",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/service/responses.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/materialize.py",
+          "pagecovenant/service/responses.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "extract"
+      ]
+    },
+    {
+      "id": "功能优化-decision-change",
+      "task_type": "功能优化",
+      "capability_family": "快照一致性",
+      "subject": "双组裁决",
+      "state": "页面状态字节或代次变化",
+      "invariant": "分组证据保持各自的独立来源和同介质约束",
+      "observable": "变化计数及同页前后判断",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "pagecovenant/decision/difference.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/difference.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "功能优化-recode-identity",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "新旧封装",
+      "state": "逻辑相同与原件不同",
+      "invariant": "原始动作、页几何、顺序保持",
+      "observable": "两个摘要及目标附件",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/claims/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/repack.py",
+          "pagecovenant/claims/identity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "reseal"
+      ]
+    },
+    {
+      "id": "功能优化-certificate-range",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "固定范围凭证",
+      "state": "同一组原件中选定可交接窗口",
+      "invariant": "字节与证据摘要均对应范围",
+      "observable": "可复算凭证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/materialize.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/materialize.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "issue"
+      ]
+    },
+    {
+      "id": "功能优化-receipt-replay",
+      "task_type": "功能优化",
+      "capability_family": "重复提交与复算",
+      "subject": "历史交接凭证",
+      "state": "原件相同提交顺序有变化",
+      "invariant": "顺序可以变，原件身份不能换",
+      "observable": "复核通过或身份不符",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/group.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/group.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "功能优化-mixed-intake",
+      "task_type": "功能优化",
+      "capability_family": "错误隔离",
+      "subject": "原件接收列表",
+      "state": "跨多件的合法与拒绝混合",
+      "invariant": "失败不跨原件传播",
+      "observable": "原顺序接收结论",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/service/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/receiving.py",
+          "pagecovenant/service/intake.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "功能优化-intake-slots",
+      "task_type": "功能优化",
+      "capability_family": "并发与容量",
+      "subject": "HTTP 处理槽",
+      "state": "同时接收和核验",
+      "invariant": "共享请求工作量受有界槽限制",
+      "observable": "繁忙响应或正常逐件结果",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/capacity.py",
+          "pagecovenant/service/server.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-record-sealing",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "版本化与审计",
+      "subject": "声明草稿",
+      "state": "动作及代次有效方可制件",
+      "invariant": "读回保持动作与顺序",
+      "observable": "成品附件或代次错误",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/claims/draft.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/draft.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "author"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-wire-envelope",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "资源生命周期",
+      "subject": "整流原件",
+      "state": "已读取首部与封尾",
+      "invariant": "截断或多余字节使整流失败",
+      "observable": "原件身份或明确线级拒绝",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "pagecovenant/wire/header.py",
+        "pagecovenant/wire/cursor.py",
+        "pagecovenant/wire/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/header.py",
+          "pagecovenant/wire/cursor.py",
+          "pagecovenant/wire/integrity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-inner-runs",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "容量与边界",
+      "subject": "压缩扇页",
+      "state": "外层校验已过，读取游程",
+      "invariant": "展开大小精确等于一页",
+      "observable": "内层偏移与拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/wire/frame.py",
+        "pagecovenant/wire/runs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/frame.py",
+          "pagecovenant/wire/runs.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-history-position",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "来源追溯",
+      "subject": "页史位置",
+      "state": "同页多次声明",
+      "invariant": "报告倒序历史和真实偏移",
+      "observable": "原始动作与存法",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-sparse-history",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "状态转换",
+      "subject": "单源未观察页",
+      "state": "合法流不覆盖某页",
+      "invariant": "无历史不同于置零",
+      "observable": "未见与历史列表",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/claims/model.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/claims/model.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-lane-admission",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "裁决政策",
+      "subject": "采集来源集合",
+      "state": "同介质但来源可能重复",
+      "invariant": "等义或不同原件不能让同源双投",
+      "observable": "重复来源拒绝或排序后的有效组",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/group.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-freshest-generation",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "状态转换",
+      "subject": "页代次",
+      "state": "较高代次独票，旧代次有双票",
+      "invariant": "旧证据不得回填最新代次",
+      "observable": "待补证结果",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-content-equivalence",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "裁决政策",
+      "subject": "候选页字节",
+      "state": "写零和置零同代并存",
+      "invariant": "页字节相等可构成独立同意，撤页须独立处理",
+      "observable": "可读、撤页或冲突",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/claims/model.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/model.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-limited-review",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "容量与边界",
+      "subject": "整介质裁决页窗",
+      "state": "大页数与小展示限额",
+      "invariant": "展示限额不改变状态总数",
+      "observable": "总量与筛选明细",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/window.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-recover-bytes",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "导出与冻结",
+      "subject": "范围字节",
+      "state": "跨页组装即将交接",
+      "invariant": "任一非可读页阻止整个原始成品",
+      "observable": "完整附件或无成品",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/service/responses.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/materialize.py",
+          "pagecovenant/service/responses.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "extract"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-decision-change",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "快照一致性",
+      "subject": "双组裁决",
+      "state": "页面状态字节或代次变化",
+      "invariant": "分组证据保持各自的独立来源和同介质约束",
+      "observable": "变化计数及同页前后判断",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "pagecovenant/decision/difference.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/difference.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-recode-identity",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "版本化与审计",
+      "subject": "新旧封装",
+      "state": "逻辑相同与原件不同",
+      "invariant": "原始动作、页几何、顺序保持",
+      "observable": "两个摘要及目标附件",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/claims/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/repack.py",
+          "pagecovenant/claims/identity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "reseal"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-certificate-range",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "导出与冻结",
+      "subject": "固定范围凭证",
+      "state": "同一组原件中选定可交接窗口",
+      "invariant": "字节与证据摘要均对应范围",
+      "observable": "可复算凭证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/materialize.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/materialize.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "issue"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-receipt-replay",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "重复提交与复算",
+      "subject": "历史交接凭证",
+      "state": "原件相同提交顺序有变化",
+      "invariant": "顺序可以变，原件身份不能换",
+      "observable": "复核通过或身份不符",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/group.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/group.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-mixed-intake",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "错误隔离",
+      "subject": "原件接收列表",
+      "state": "跨多件的合法与拒绝混合",
+      "invariant": "失败不跨原件传播",
+      "observable": "原顺序接收结论",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/service/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/receiving.py",
+          "pagecovenant/service/intake.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "依赖升级与迁移-intake-slots",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "并发与容量",
+      "subject": "HTTP 处理槽",
+      "state": "同时接收和核验",
+      "invariant": "共享请求工作量受有界槽限制",
+      "observable": "繁忙响应或正常逐件结果",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/capacity.py",
+          "pagecovenant/service/server.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "部署运维-record-sealing",
+      "task_type": "部署运维",
+      "capability_family": "版本化与审计",
+      "subject": "声明草稿",
+      "state": "动作及代次有效方可制件",
+      "invariant": "读回保持动作与顺序",
+      "observable": "成品附件或代次错误",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/claims/draft.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/draft.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "author"
+      ]
+    },
+    {
+      "id": "部署运维-wire-envelope",
+      "task_type": "部署运维",
+      "capability_family": "资源生命周期",
+      "subject": "整流原件",
+      "state": "已读取首部与封尾",
+      "invariant": "截断或多余字节使整流失败",
+      "observable": "原件身份或明确线级拒绝",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "pagecovenant/wire/header.py",
+        "pagecovenant/wire/cursor.py",
+        "pagecovenant/wire/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/header.py",
+          "pagecovenant/wire/cursor.py",
+          "pagecovenant/wire/integrity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "部署运维-inner-runs",
+      "task_type": "部署运维",
+      "capability_family": "容量与边界",
+      "subject": "压缩扇页",
+      "state": "外层校验已过，读取游程",
+      "invariant": "展开大小精确等于一页",
+      "observable": "内层偏移与拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/wire/frame.py",
+        "pagecovenant/wire/runs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/frame.py",
+          "pagecovenant/wire/runs.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "部署运维-history-position",
+      "task_type": "部署运维",
+      "capability_family": "来源追溯",
+      "subject": "页史位置",
+      "state": "同页多次声明",
+      "invariant": "报告倒序历史和真实偏移",
+      "observable": "原始动作与存法",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "部署运维-sparse-history",
+      "task_type": "部署运维",
+      "capability_family": "状态转换",
+      "subject": "单源未观察页",
+      "state": "合法流不覆盖某页",
+      "invariant": "无历史不同于置零",
+      "observable": "未见与历史列表",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/claims/model.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/claims/model.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "部署运维-lane-admission",
+      "task_type": "部署运维",
+      "capability_family": "裁决政策",
+      "subject": "采集来源集合",
+      "state": "同介质但来源可能重复",
+      "invariant": "等义或不同原件不能让同源双投",
+      "observable": "重复来源拒绝或排序后的有效组",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/group.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "部署运维-freshest-generation",
+      "task_type": "部署运维",
+      "capability_family": "状态转换",
+      "subject": "页代次",
+      "state": "较高代次独票，旧代次有双票",
+      "invariant": "旧证据不得回填最新代次",
+      "observable": "待补证结果",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "部署运维-content-equivalence",
+      "task_type": "部署运维",
+      "capability_family": "裁决政策",
+      "subject": "候选页字节",
+      "state": "写零和置零同代并存",
+      "invariant": "页字节相等可构成独立同意，撤页须独立处理",
+      "observable": "可读、撤页或冲突",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/claims/model.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/model.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "部署运维-limited-review",
+      "task_type": "部署运维",
+      "capability_family": "容量与边界",
+      "subject": "整介质裁决页窗",
+      "state": "大页数与小展示限额",
+      "invariant": "展示限额不改变状态总数",
+      "observable": "总量与筛选明细",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/window.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "部署运维-recover-bytes",
+      "task_type": "部署运维",
+      "capability_family": "导出与冻结",
+      "subject": "范围字节",
+      "state": "跨页组装即将交接",
+      "invariant": "任一非可读页阻止整个原始成品",
+      "observable": "完整附件或无成品",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/service/responses.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/materialize.py",
+          "pagecovenant/service/responses.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "extract"
+      ]
+    },
+    {
+      "id": "部署运维-decision-change",
+      "task_type": "部署运维",
+      "capability_family": "快照一致性",
+      "subject": "双组裁决",
+      "state": "页面状态字节或代次变化",
+      "invariant": "分组证据保持各自的独立来源和同介质约束",
+      "observable": "变化计数及同页前后判断",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "pagecovenant/decision/difference.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/difference.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "部署运维-recode-identity",
+      "task_type": "部署运维",
+      "capability_family": "版本化与审计",
+      "subject": "新旧封装",
+      "state": "逻辑相同与原件不同",
+      "invariant": "原始动作、页几何、顺序保持",
+      "observable": "两个摘要及目标附件",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/claims/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/repack.py",
+          "pagecovenant/claims/identity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "reseal"
+      ]
+    },
+    {
+      "id": "部署运维-certificate-range",
+      "task_type": "部署运维",
+      "capability_family": "导出与冻结",
+      "subject": "固定范围凭证",
+      "state": "同一组原件中选定可交接窗口",
+      "invariant": "字节与证据摘要均对应范围",
+      "observable": "可复算凭证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/materialize.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/materialize.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "issue"
+      ]
+    },
+    {
+      "id": "部署运维-receipt-replay",
+      "task_type": "部署运维",
+      "capability_family": "重复提交与复算",
+      "subject": "历史交接凭证",
+      "state": "原件相同提交顺序有变化",
+      "invariant": "顺序可以变，原件身份不能换",
+      "observable": "复核通过或身份不符",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/group.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/group.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "部署运维-mixed-intake",
+      "task_type": "部署运维",
+      "capability_family": "错误隔离",
+      "subject": "原件接收列表",
+      "state": "跨多件的合法与拒绝混合",
+      "invariant": "失败不跨原件传播",
+      "observable": "原顺序接收结论",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/service/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/receiving.py",
+          "pagecovenant/service/intake.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "部署运维-intake-slots",
+      "task_type": "部署运维",
+      "capability_family": "并发与容量",
+      "subject": "HTTP 处理槽",
+      "state": "同时接收和核验",
+      "invariant": "共享请求工作量受有界槽限制",
+      "observable": "繁忙响应或正常逐件结果",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/capacity.py",
+          "pagecovenant/service/server.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-record-sealing",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "声明草稿",
+      "state": "动作及代次有效方可制件",
+      "invariant": "读回保持动作与顺序",
+      "observable": "成品附件或代次错误",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/claims/draft.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/draft.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "author"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-wire-envelope",
+      "task_type": "问题排查与诊断",
+      "capability_family": "资源生命周期",
+      "subject": "整流原件",
+      "state": "已读取首部与封尾",
+      "invariant": "截断或多余字节使整流失败",
+      "observable": "原件身份或明确线级拒绝",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "pagecovenant/wire/header.py",
+        "pagecovenant/wire/cursor.py",
+        "pagecovenant/wire/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/header.py",
+          "pagecovenant/wire/cursor.py",
+          "pagecovenant/wire/integrity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-inner-runs",
+      "task_type": "问题排查与诊断",
+      "capability_family": "容量与边界",
+      "subject": "压缩扇页",
+      "state": "外层校验已过，读取游程",
+      "invariant": "展开大小精确等于一页",
+      "observable": "内层偏移与拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/wire/frame.py",
+        "pagecovenant/wire/runs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/frame.py",
+          "pagecovenant/wire/runs.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-history-position",
+      "task_type": "问题排查与诊断",
+      "capability_family": "来源追溯",
+      "subject": "页史位置",
+      "state": "同页多次声明",
+      "invariant": "报告倒序历史和真实偏移",
+      "observable": "原始动作与存法",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/wire/codec.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/wire/codec.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-sparse-history",
+      "task_type": "问题排查与诊断",
+      "capability_family": "状态转换",
+      "subject": "单源未观察页",
+      "state": "合法流不覆盖某页",
+      "invariant": "无历史不同于置零",
+      "observable": "未见与历史列表",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/claims/model.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/claims/model.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-lane-admission",
+      "task_type": "问题排查与诊断",
+      "capability_family": "裁决政策",
+      "subject": "采集来源集合",
+      "state": "同介质但来源可能重复",
+      "invariant": "等义或不同原件不能让同源双投",
+      "observable": "重复来源拒绝或排序后的有效组",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/group.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-freshest-generation",
+      "task_type": "问题排查与诊断",
+      "capability_family": "状态转换",
+      "subject": "页代次",
+      "state": "较高代次独票，旧代次有双票",
+      "invariant": "旧证据不得回填最新代次",
+      "observable": "待补证结果",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "pagecovenant/claims/history.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/history.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-content-equivalence",
+      "task_type": "问题排查与诊断",
+      "capability_family": "裁决政策",
+      "subject": "候选页字节",
+      "state": "写零和置零同代并存",
+      "invariant": "页字节相等可构成独立同意，撤页须独立处理",
+      "observable": "可读、撤页或冲突",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "pagecovenant/claims/model.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/claims/model.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-limited-review",
+      "task_type": "问题排查与诊断",
+      "capability_family": "容量与边界",
+      "subject": "整介质裁决页窗",
+      "state": "大页数与小展示限额",
+      "invariant": "展示限额不改变状态总数",
+      "observable": "总量与筛选明细",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/window.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "adjudicate"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-recover-bytes",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "范围字节",
+      "state": "跨页组装即将交接",
+      "invariant": "任一非可读页阻止整个原始成品",
+      "observable": "完整附件或无成品",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/service/responses.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/materialize.py",
+          "pagecovenant/service/responses.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "extract"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-decision-change",
+      "task_type": "问题排查与诊断",
+      "capability_family": "快照一致性",
+      "subject": "双组裁决",
+      "state": "页面状态字节或代次变化",
+      "invariant": "分组证据保持各自的独立来源和同介质约束",
+      "observable": "变化计数及同页前后判断",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "pagecovenant/decision/difference.py",
+        "pagecovenant/decision/corroboration.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/difference.py",
+          "pagecovenant/decision/corroboration.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-recode-identity",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "新旧封装",
+      "state": "逻辑相同与原件不同",
+      "invariant": "原始动作、页几何、顺序保持",
+      "observable": "两个摘要及目标附件",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "pagecovenant/wire/repack.py",
+        "pagecovenant/claims/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/wire/repack.py",
+          "pagecovenant/claims/identity.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "reseal"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-certificate-range",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "固定范围凭证",
+      "state": "同一组原件中选定可交接窗口",
+      "invariant": "字节与证据摘要均对应范围",
+      "observable": "可复算凭证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/materialize.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/materialize.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "issue"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-receipt-replay",
+      "task_type": "问题排查与诊断",
+      "capability_family": "重复提交与复算",
+      "subject": "历史交接凭证",
+      "state": "原件相同提交顺序有变化",
+      "invariant": "顺序可以变，原件身份不能换",
+      "observable": "复核通过或身份不符",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "pagecovenant/decision/certificate.py",
+        "pagecovenant/decision/group.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/decision/certificate.py",
+          "pagecovenant/decision/group.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-mixed-intake",
+      "task_type": "问题排查与诊断",
+      "capability_family": "错误隔离",
+      "subject": "原件接收列表",
+      "state": "跨多件的合法与拒绝混合",
+      "invariant": "失败不跨原件传播",
+      "observable": "原顺序接收结论",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "pagecovenant/service/receiving.py",
+        "pagecovenant/service/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/receiving.py",
+          "pagecovenant/service/intake.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-intake-slots",
+      "task_type": "问题排查与诊断",
+      "capability_family": "并发与容量",
+      "subject": "HTTP 处理槽",
+      "state": "同时接收和核验",
+      "invariant": "共享请求工作量受有界槽限制",
+      "observable": "繁忙响应或正常逐件结果",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/receiving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "pagecovenant/service/capacity.py",
+          "pagecovenant/service/server.py",
+          "pagecovenant/service/receiving.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    }
+  ]
+}

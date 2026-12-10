@@ -1,0 +1,54 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q pagecovenant",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "author",
+      "command": "python3 -m pagecovenant.walkthrough author"
+    },
+    {
+      "workflow_id": "inspect",
+      "command": "python3 -m pagecovenant.walkthrough inspect"
+    },
+    {
+      "workflow_id": "trace",
+      "command": "python3 -m pagecovenant.walkthrough trace"
+    },
+    {
+      "workflow_id": "adjudicate",
+      "command": "python3 -m pagecovenant.walkthrough adjudicate"
+    },
+    {
+      "workflow_id": "extract",
+      "command": "python3 -m pagecovenant.walkthrough extract"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m pagecovenant.walkthrough compare"
+    },
+    {
+      "workflow_id": "reseal",
+      "command": "python3 -m pagecovenant.walkthrough reseal"
+    },
+    {
+      "workflow_id": "issue",
+      "command": "python3 -m pagecovenant.walkthrough issue"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 -m pagecovenant.walkthrough verify"
+    },
+    {
+      "workflow_id": "receive",
+      "command": "python3 -m pagecovenant.walkthrough receive"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "name": "页契 · Pagecovenant",
+  "slug": "pagecovenant",
+  "description": "多来源扇页声明核验及恢复交接服务",
+  "primary_interface": "中文 HTML 联审台和 Python HTTP 服务",
+  "project_shape": "fullstack",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "modules": [
+    {
+      "id": "wire",
+      "name": "线级编解码",
+      "owns": "首部、游程、偏移、封尾、原件身份及换封",
+      "paths": [
+        "pagecovenant/wire"
+      ]
+    },
+    {
+      "id": "claims",
+      "name": "声明与历史",
+      "owns": "页几何、代次约束、声明动作、逻辑身份与历史顺序",
+      "paths": [
+        "pagecovenant/claims"
+      ]
+    },
+    {
+      "id": "votes",
+      "name": "独立来源裁决",
+      "owns": "来源去重、最新代次、证据分组与页状态",
+      "paths": [
+        "pagecovenant/decision/group.py",
+        "pagecovenant/decision/corroboration.py"
+      ]
+    },
+    {
+      "id": "views",
+      "name": "页窗与比较",
+      "owns": "查询范围、计数和裁决变化",
+      "paths": [
+        "pagecovenant/decision/window.py",
+        "pagecovenant/decision/difference.py"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "恢复交接",
+      "owns": "字节成品、范围证据和凭证复算",
+      "paths": [
+        "pagecovenant/decision/materialize.py",
+        "pagecovenant/decision/certificate.py"
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "有界接件",
+      "owns": "正文、原件、独立失败和处理槽",
+      "paths": [
+        "pagecovenant/limits.py",
+        "pagecovenant/faults.py",
+        "pagecovenant/service/intake.py",
+        "pagecovenant/service/capacity.py",
+        "pagecovenant/service/receiving.py"
+      ]
+    },
+    {
+      "id": "http",
+      "name": "HTTP 服务",
+      "owns": "工作流入口及附件提交",
+      "paths": [
+        "pagecovenant/service/actions.py",
+        "pagecovenant/service/routes.py",
+        "pagecovenant/service/server.py",
+        "pagecovenant/service/responses.py"
+      ]
+    },
+    {
+      "id": "examples",
+      "name": "示范资料",
+      "owns": "合成小介质与整介质样件及生产入口复演",
+      "paths": [
+        "pagecovenant/examples.py",
+        "pagecovenant/volume_examples.py",
+        "pagecovenant/walkthrough.py"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "联审工作面",
+      "owns": "来源选择、范围与成品操作",
+      "paths": [
+        "web"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "author",
+      "name": "编制声明",
+      "entry": "POST /pagecovenant/api/author",
+      "success": "草稿获复读有效的二进制原件",
+      "failure": "拒绝不递增页史",
+      "module_ids": [
+        "http",
+        "intake",
+        "claims",
+        "wire"
+      ],
+      "steps": [
+        "核对草稿",
+        "编码后复读",
+        "下载成品"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough author"
+    },
+    {
+      "id": "inspect",
+      "name": "整流核验",
+      "entry": "POST /pagecovenant/api/inspect",
+      "success": "已封尾声明显示原件与逻辑双身份",
+      "failure": "独立报告魔数、截断与游程错误",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "claims"
+      ],
+      "steps": [
+        "读取协议并检查封尾",
+        "投影通过的声明"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough inspect"
+    },
+    {
+      "id": "trace",
+      "name": "追溯单页",
+      "entry": "POST /pagecovenant/api/trace",
+      "success": "取到按代次排序的动作和物理偏移",
+      "failure": "无观察页返回未见",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "claims"
+      ],
+      "steps": [
+        "核对整流",
+        "选择页史和线级位置"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough trace"
+    },
+    {
+      "id": "adjudicate",
+      "name": "同介质联审",
+      "entry": "POST /pagecovenant/api/adjudicate",
+      "success": "保留不同意见并返回最新代次裁决",
+      "failure": "重封的同一来源仍被识别为重复",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "claims",
+        "votes",
+        "views"
+      ],
+      "steps": [
+        "整流接件",
+        "按来源与代次裁决",
+        "按页窗呈现"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough adjudicate"
+    },
+    {
+      "id": "extract",
+      "name": "交接字节",
+      "entry": "POST /pagecovenant/api/extract",
+      "success": "连续 3 页下载 192 字节",
+      "failure": "混入撤页时整份拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "votes",
+        "views",
+        "release"
+      ],
+      "steps": [
+        "固定当前组和页窗",
+        "验证逐页可读",
+        "提交完整附件"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough extract"
+    },
+    {
+      "id": "compare",
+      "name": "比较裁决",
+      "entry": "POST /pagecovenant/api/compare",
+      "success": "更高代次独票使原交接页待补证",
+      "failure": "不同介质组拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "votes",
+        "views"
+      ],
+      "steps": [
+        "各自验整流和裁决",
+        "按页号比较结论"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough compare"
+    },
+    {
+      "id": "reseal",
+      "name": "重封",
+      "entry": "POST /pagecovenant/api/reseal",
+      "success": "旧版原样产物保持动作和声明顺序",
+      "failure": "旧版紧凑要求拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "claims"
+      ],
+      "steps": [
+        "核验源原件",
+        "按目标版编码并复读"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough reseal"
+    },
+    {
+      "id": "issue",
+      "name": "冻结交接凭证",
+      "entry": "POST /pagecovenant/api/issue",
+      "success": "凭证含逐页证据与原件身份",
+      "failure": "撤页范围无法开具",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "votes",
+        "views",
+        "release"
+      ],
+      "steps": [
+        "验证交接字节范围",
+        "固定证据和原件集合"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough issue"
+    },
+    {
+      "id": "verify",
+      "name": "复核交接凭证",
+      "entry": "POST /pagecovenant/api/verify",
+      "success": "同组不同提交顺序仍可复核",
+      "failure": "语义等同但换封的原件被拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "votes",
+        "release"
+      ],
+      "steps": [
+        "重算同一范围和证据",
+        "核对凭证与原件"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough verify"
+    },
+    {
+      "id": "receive",
+      "name": "逐件接收",
+      "entry": "POST /pagecovenant/api/receive",
+      "success": "输入顺序完整保留且坏件旁正常件可接收",
+      "failure": "批次没有可接件输入时拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "wire",
+        "claims"
+      ],
+      "steps": [
+        "逐件做整流核验",
+        "保留独立判定"
+      ],
+      "verification": "python3 -m pagecovenant.walkthrough receive"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "concurrency",
+      "versioning_audit",
+      "export_freeze",
+      "capacity",
+      "policy_rules",
+      "lineage",
+      "snapshot_consistency"
+    ]
+  }
+}
